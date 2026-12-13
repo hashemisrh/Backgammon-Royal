@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Backgammon Royal APK
 on:
   workflow_dispatch:
   push:
@@ -17,14 +17,22 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"'
       - run: npm ci
       - run: npx cap add android
+      - name: Apply Backgammon Royal launcher icon
+        run: |
+          resources=android/app/src/main/res
+          install -D branding/royal_launcher.xml "$resources/drawable/royal_launcher.xml"
+          sed -i -E 's#@mipmap/ic_launcher(_round)?#@drawable/royal_launcher#g' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:icon="@drawable/royal_launcher"' android/app/src/main/AndroidManifest.xml
       - run: ./gradlew assembleDebug
         working-directory: android
       - uses: actions/upload-artifact@v4
         with:
-          name: backgammon-debug-apk
+          name: backgammon-royal-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
 
