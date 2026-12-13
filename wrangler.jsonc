@@ -1,0 +1,32 @@
+{
+  "name": "reza-backgammon",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-12-13",
+  "account_id": "296bd680e6a2e32140da3f4da512b4e2",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "backgammon-db",
+      "database_id": "96bae187-6d40-4017-bd0d-53fa5a58fb2c"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "class_name": "MatchRoom",
+        "name": "ROOMS"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "new_sqlite_classes": [
+        "MatchRoom"
+      ],
+      "tag": "v1"
+    }
+  ],
+  "assets": {
+    "directory": "./public"
+  }
+}

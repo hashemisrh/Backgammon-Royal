@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تخته‌نرد</title>
+<link rel="stylesheet" href="/style.css">
+<main>
+<header><h1>تخته‌نرد</h1><p id="status" role="status">یک میز بساز یا به بازی دوستت بپیوند.</p></header>
+<section id="lobby"><button id="create">ساخت میز</button><input id="code" maxlength="24" placeholder="کد میز" aria-label="کد میز" dir="ltr"><button id="join">پیوستن</button></section>
+<section id="game" hidden>
+<button id="sound" type="button"></button><button id="share">کپی لینک دعوت</button>
+<p id="dice"></p>
+<div id="board" dir="ltr" aria-label="تخته بازی"></div>
+<div class="actions"><button id="bar">مهرهٔ زده‌شده</button><button id="off">خروج مهره</button><button id="reset">لغو انتخاب‌ها</button><button id="turn">ثبت نوبت</button></div>
+</section>
+</main><script type="module" src="/app.mjs"></script>
+
