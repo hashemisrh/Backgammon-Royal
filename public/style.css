@@ -7,3 +7,4 @@
 .die:nth-child(2){animation-delay:.06s}.pip{border-radius:50%}.pip.filled{background:#462515}
 @keyframes dice-roll{0%{transform:translate(-1rem,-.8rem) rotate(-115deg) scale(.65);opacity:0}55%{transform:translate(.25rem,.12rem) rotate(24deg) scale(1.05);opacity:1}78%{transform:rotate(-9deg)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){.die{animation:none}}
+header h1{display:flex;align-items:center;justify-content:flex-end;gap:.22em}.brand-icon{width:1em;border-radius:.2em}
