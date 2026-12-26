@@ -27,12 +27,42 @@ jobs:
           install -D branding/royal_launcher.xml "$resources/drawable/royal_launcher.xml"
           sed -i -E 's#@mipmap/ic_launcher(_round)?#@drawable/royal_launcher#g' android/app/src/main/AndroidManifest.xml
           grep -q 'android:icon="@drawable/royal_launcher"' android/app/src/main/AndroidManifest.xml
-      - run: ./gradlew assembleDebug
+      - name: Enable landscape and immersive mode
+        run: |
+          manifest=android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:name="\.MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/' "$manifest"
+          grep -q 'android:screenOrientation="sensorLandscape"' "$manifest"
+          install -D android-native/MainActivity.java android/app/src/main/java/ir/reza/backgammon/MainActivity.java
+      - run: ./gradlew assembleRelease
         working-directory: android
+      - name: Sign release APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          : "${ANDROID_KEYSTORE_BASE64:?Missing ANDROID_KEYSTORE_BASE64}"
+          : "${ANDROID_KEYSTORE_PASSWORD:?Missing ANDROID_KEYSTORE_PASSWORD}"
+          : "${ANDROID_KEY_ALIAS:?Missing ANDROID_KEY_ALIAS}"
+          : "${ANDROID_KEY_PASSWORD:?Missing ANDROID_KEY_PASSWORD}"
+          umask 077
+          keystore=$(mktemp "$RUNNER_TEMP/royal.XXXXXX")
+          trap 'rm -f "$keystore"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/zipalign" -P 16 -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/royal-aligned.apk"
+          "$tools/apksigner" sign --ks "$keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out Backgammon-Royal-release.apk "$RUNNER_TEMP/royal-aligned.apk"
+          "$tools/apksigner" verify Backgammon-Royal-release.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: backgammon-royal-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: backgammon-royal-release-apk
+          path: Backgammon-Royal-release.apk
           if-no-files-found: error
+
+
+
+
+
 
 
