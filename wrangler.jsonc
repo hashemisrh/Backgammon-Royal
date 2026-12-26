@@ -15,6 +15,10 @@
       {
         "class_name": "MatchRoom",
         "name": "ROOMS"
+      },
+      {
+        "name": "QUEUE",
+        "class_name": "MatchQueue"
       }
     ]
   },
@@ -24,6 +28,12 @@
         "MatchRoom"
       ],
       "tag": "v1"
+    },
+    {
+      "new_sqlite_classes": [
+        "MatchQueue"
+      ],
+      "tag": "v2"
     }
   ],
   "assets": {

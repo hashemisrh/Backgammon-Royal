@@ -18,11 +18,13 @@ export function rollDie() {
 }
 
 export function openingRoll() {
+  const openingDice = [];
   let dice;
   do {
     dice = [rollDie(), rollDie()];
+    openingDice.push(dice);
   } while (dice[0] === dice[1]);
-  return { player: dice[0] > dice[1] ? 0 : 1, dice };
+  return { player: dice[0] > dice[1] ? 0 : 1, dice, openingDice };
 }
 
 export function playTurn(board, player, dice, moves) {
@@ -35,4 +37,5 @@ export function playTurn(board, player, dice, moves) {
   if (!turn) throw new Error('Illegal turn');
   return turn.length ? turn[turn.length - 1].board : board;
 }
+
 

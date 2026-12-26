@@ -11,7 +11,10 @@ export function unlockSound() {
 
 export function configureSound(button) {
   function update() {
-    button.textContent = muted ? 'فعال کردن صدا' : 'بی‌صدا کردن';
+    const label = muted ? 'فعال کردن صدا' : 'بی‌صدا کردن';
+    button.textContent = muted ? '🔇' : '🔊';
+    button.setAttribute('aria-label', label);
+    button.title = label;
     button.setAttribute('aria-pressed', String(muted));
   }
   update();
@@ -46,3 +49,4 @@ export function playSound(kind) {
     source.start(start);
   }
 }
+

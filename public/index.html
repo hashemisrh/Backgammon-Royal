@@ -1,18 +1,73 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Backgammon Royal</title><link rel="icon" href="/royal-icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#24160f">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/style.css">
 <main>
 <header><h1 dir="ltr"><img class="brand-icon" src="/royal-icon.svg" alt="">Backgammon Royal</h1><p id="status" role="status">یک میز بساز یا به بازی دوستت بپیوند.</p></header>
-<section id="lobby"><button id="create">ساخت میز</button><input id="code" maxlength="24" placeholder="کد میز" aria-label="کد میز" dir="ltr"><button id="join">پیوستن</button></section>
-<section id="game" hidden>
-<button id="sound" type="button"></button><button id="share">کپی لینک دعوت</button>
-<p id="dice"></p>
-<div id="board" dir="ltr" aria-label="تخته بازی"></div>
-<div class="actions"><button id="bar">مهرهٔ زده‌شده</button><button id="off">خروج مهره</button><button id="reset">لغو انتخاب‌ها</button><button id="turn">ثبت نوبت</button></div>
+<p id="notice" role="status" hidden></p>
+<details id="settings-menu">
+  <summary aria-label="منو" title="منو">☰</summary>
+  <div class="settings-items">
+    <button id="install-web" type="button" hidden>نصب روی گوشی</button><button id="profile-open" type="button" hidden>پروفایل</button>
+    <button id="sound" type="button"></button>
+    <button id="fullscreen" type="button" aria-label="تمام‌صفحه" title="تمام‌صفحه" hidden>⛶</button>
+    <a href="mailto:Hashemi.Srh@gmail.com">تماس با سازنده</a>
+  </div>
+</details>
+<section id="profile-panel" class="private-card" hidden>
+  <form id="profile-form">
+    <h2 id="profile-title">ثبت‌نام بازیکن</h2>
+    <p id="profile-stats"></p>
+    <label>نام <input id="profile-name" required maxlength="40" autocomplete="name"></label>
+    <label>ایمیل <input id="profile-email" required type="email" autocomplete="email" maxlength="254" dir="ltr"></label>
+    <label id="profile-photo-field">عکس پروفایل <input id="profile-photo" type="file" accept="image/*"></label>
+    <button type="submit">ذخیرهٔ پروفایل</button><button type="button" id="profile-close" hidden>بازگشت</button>
+  </form>
 </section>
-</main><script type="module" src="/app.mjs"></script>
+<section id="lobby" hidden>
+  <article class="royal-hero">
+    <div class="hero-copy"><h2>حریفت را پیدا کن</h2><p>برای مسابقهٔ آنلاین وارد صف شو.</p><button id="quick" type="button">بازی سریع <span aria-hidden="true">←</span></button></div>
+    <div class="hero-art" aria-hidden="true"><img src="/royal-icon.svg" alt=""><span class="hero-die">⚄</span><span class="hero-die second">⚂</span></div>
+  </article>
+  <article class="private-card">
+    <div><h2>میز خصوصی</h2><p>دوستت را دعوت کن یا با کد به میز او برو.</p></div>
+    <div class="private-actions"><button id="create" type="button">ساخت میز</button><div class="join-group"><input id="code" maxlength="24" placeholder="کد میز" aria-label="کد میز" dir="ltr" inputmode="numeric"><button id="join" type="button">پیوستن</button></div></div>
+  </article>
+</section>
+<section id="game" hidden>
+<div class="game-tools"><button id="leave" type="button" aria-label="خروج از بازی" title="خروج از بازی">↪</button><button id="share" type="button" aria-label="کپی لینک دعوت" title="کپی لینک دعوت">🔗</button>
+
+<details class="quick-chat"><summary aria-label="پیام آماده" title="پیام آماده">💬</summary><div class="chat-menu">
+<button type="button" data-chat="0">لطفاً سریع‌تر</button>
+<button type="button" data-chat="1">کارت خوب بود</button>
+<button type="button" data-chat="2">دوباره بازی کنیم؟</button></div></details><div class="actions"><button id="off" type="button" title="خروج مهره" aria-label="خروج مهره">⇥</button><button id="reset" type="button" title="واگرد" aria-label="واگرد">↶</button><button id="turn" type="button" title="ثبت نوبت" aria-label="ثبت نوبت">✓</button></div></div>
+<p id="chat-feed" role="status" hidden></p>
+<section id="result" hidden><h2>نتیجهٔ مسابقه</h2><p id="result-score"></p><button id="rematch">درخواست بازی مجدد</button><button id="result-ok" type="button" hidden>تأیید و بازگشت</button></section>
+<p class="rotate-hint">برای دیدن تخته در اندازهٔ بزرگ‌تر، گوشی را افقی بگیر.</p><div id="match-table" dir="ltr"><aside id="player-left"></aside><div class="board-stage"><div id="board" aria-label="تخته بازی"></div><div id="dice" aria-label="تاس‌ها"></div><p id="opening-roll-note" role="status" hidden></p></div><aside id="player-right"></aside></div>
+
+</section>
+</main>
+<footer class="site-footer"><span>Backgammon Royal</span><span>نسخهٔ ۰٫۱٫۰</span><time datetime="2026-12">December 2026</time><a href="mailto:Hashemi.Srh@gmail.com">S. Reza Hashemi</a></footer><script type="module" src="/app.mjs"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
