@@ -23,9 +23,12 @@ async function request(action, payload) {
   return response.json();
 }
 
+let serverTimeOffset = 0;
 function accept(next) {
   if (state && next.revision < state.revision) return;
+  if (Number.isFinite(next.serverNow)) serverTimeOffset = next.serverNow - Date.now();
   if (state && next.revision === state.revision) {
+    state.turnDeadline = next.turnDeadline;
     if ((next.chat?.at ?? 0) >= (state.chat?.at ?? 0)) state.chat = next.chat;
     if (state.status === 'finished') state.rematch = next.rematch;
     if (next.preview?.player === 1 - state.seat &&
@@ -169,7 +172,7 @@ function render() {
   const leaveLabel = state.status === 'playing' ? 'خروج از بازی' : 'بازگشت به لابی';
   $('leave').setAttribute('aria-label', leaveLabel);
   $('leave').title = leaveLabel;
-  renderDice(); renderSocial(); renderPlayers();
+  renderDice(); renderSocial(); renderPlayers(); updateTurnClock();
   $('board').replaceChildren();
   for (const player of [0, 1]) {
     const bar = document.createElement('button');
@@ -328,7 +331,8 @@ function renderSocial() {
   $('rematch').hidden = resigned;
   $('result-score').textContent = (state.winner === state.seat ? 'برد' : 'باخت') +
     ' · ' + (state.winPoints ?? 1).toLocaleString('fa') + ' امتیاز برای برنده' +
-    (resigned ? (state.winner === state.seat ? ' · حریف از بازی خارج شد' : ' · از بازی خارج شدی') : '');
+    (resigned ? (state.winner === state.seat ? ' · حریف از بازی خارج شد' : ' · از بازی خارج شدی') :
+      state.finishReason === 'timeout' ? (state.winner === state.seat ? ' · وقت حریف تمام شد' : ' · وقت تو تمام شد') : '');
   $('rematch').disabled = Boolean(state.rematch?.[state.seat]);
   $('rematch').textContent = state.rematch?.[state.seat] ? 'در انتظار موافقت حریف' :
     state.rematch?.[1 - state.seat] ? 'قبول بازی مجدد' : 'درخواست بازی مجدد';
@@ -454,7 +458,11 @@ function renderPlayers() {
     const medal = medalIcon(player?.medal);
     const checker = document.createElement('span');
     checker.className = 'piece' + (seat ? ' dark' : '');
-    card.replaceChildren(photo, name, medal, checker);
+    const clock = document.createElement('span');
+    clock.className = 'turn-clock';
+    clock.dataset.clockSeat = seat;
+    clock.hidden = true;
+    card.replaceChildren(photo, name, medal, checker, clock);
   }
 }
 
@@ -621,3 +629,25 @@ installWeb.onclick = async () => {
 };
 window.addEventListener('appinstalled', () => { installWeb.hidden = true; });
 
+
+
+function updateTurnClock() {
+  if (!state) return;
+  const seconds = state.turnDeadline
+    ? Math.max(0, Math.min(90, Math.ceil((state.turnDeadline - Date.now() - serverTimeOffset) / 1000)))
+    : 0;
+  for (const clock of document.querySelectorAll('[data-clock-seat]')) {
+    clock.hidden = state.status !== 'playing' || !state.turnDeadline ||
+      Number(clock.dataset.clockSeat) !== state.player;
+    if (clock.hidden) continue;
+    const value = seconds.toLocaleString('fa');
+    if (clock.textContent !== value) {
+      clock.textContent = value;
+      clock.setAttribute('aria-label', value + ' ثانیه تا پایان نوبت');
+      clock.setAttribute('role', 'timer');
+    }
+    clock.classList.toggle('urgent', seconds <= 10);
+    clock.style.setProperty('--time-left', (seconds / 90 * 100) + '%');
+  }
+}
+setInterval(updateTurnClock, 250);
